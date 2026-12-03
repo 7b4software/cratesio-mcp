@@ -2,7 +2,7 @@
 
 use std::sync::Arc;
 
-use chrono::Utc;
+use jiff::{Timestamp, tz::TimeZone};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use tower_mcp::{
@@ -108,9 +108,9 @@ pub fn build(state: Arc<AppState>) -> Tool {
 
                 // -- Compute derived metrics --
 
-                let now = Utc::now();
-                let age_days = (now - crate_data.created_at).num_days();
-                let days_since_update = (now - crate_data.updated_at).num_days();
+                let now = Timestamp::now();
+                let age_days = (now - crate_data.created_at).as_secs() / 86_400;
+                let days_since_update = (now - crate_data.updated_at).as_secs() / 86_400;
                 let total_versions = crate_response.versions.len();
 
                 // Release cadence: average days between releases
@@ -125,7 +125,7 @@ pub fn build(state: Arc<AppState>) -> Tool {
                         .first()
                         .map(|v| v.created_at)
                         .unwrap_or(crate_data.updated_at);
-                    let span = (latest - first).num_days();
+                    let span = (latest - first).as_secs() / 86_400;
                     Some(span / (total_versions as i64 - 1))
                 } else {
                     None
@@ -189,7 +189,10 @@ pub fn build(state: Arc<AppState>) -> Tool {
                 output.push_str(&format!("- **Status**: {}\n", freshness));
                 output.push_str(&format!(
                     "- **Last updated**: {} ({} days ago)\n",
-                    crate_data.updated_at.date_naive(),
+                    crate_data
+                        .updated_at
+                        .to_zoned_datetime(TimeZone::UTC)
+                        .date(),
                     days_since_update
                 ));
 

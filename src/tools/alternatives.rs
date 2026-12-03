@@ -2,6 +2,7 @@
 
 use std::sync::Arc;
 
+use jiff::tz::TimeZone;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use tower_mcp::{
@@ -163,7 +164,7 @@ pub fn build(state: Arc<AppState>) -> Tool {
                         .recent_downloads
                         .map(format_number)
                         .unwrap_or_else(|| "-".to_string()),
-                    crate_data.updated_at.date_naive(),
+                    crate_data.updated_at.to_zoned_datetime(TimeZone::UTC).date(),
                 ));
 
                 // 5. Get basic info for each alternative and add to table
@@ -188,7 +189,7 @@ pub fn build(state: Arc<AppState>) -> Tool {
                                 c.recent_downloads
                                     .map(format_number)
                                     .unwrap_or_else(|| "-".to_string()),
-                                c.updated_at.date_naive(),
+                                c.updated_at.to_zoned_datetime(TimeZone::UTC).date(),
                             ));
                         }
                         Err(_) => {

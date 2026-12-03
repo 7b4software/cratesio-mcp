@@ -2,10 +2,19 @@
 
 use std::collections::HashMap;
 
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 #[cfg(feature = "mcp")]
 use schemars::JsonSchema;
+
 use serde::{Deserialize, Serialize};
+
+#[cfg(feature = "mcp")]
+fn timestamp_schema(_: &mut schemars::SchemaGenerator) -> schemars::Schema {
+    schemars::json_schema!({
+        "type": "string",
+        "format": "date-time"
+    })
+}
 
 // ── Core types ──────────────────────────────────────────────────────────────
 
@@ -23,8 +32,10 @@ pub struct Crate {
     pub downloads: u64,
     #[serde(default)]
     pub recent_downloads: Option<u64>,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    #[cfg_attr(feature = "mcp", schemars(schema_with = "timestamp_schema"))]
+    pub created_at: Timestamp,
+    #[cfg_attr(feature = "mcp", schemars(schema_with = "timestamp_schema"))]
+    pub updated_at: Timestamp,
     #[serde(default)]
     pub repository: Option<String>,
     #[serde(default)]
@@ -46,7 +57,8 @@ pub struct Version {
     pub num: String,
     #[serde(default)]
     pub yanked: bool,
-    pub created_at: DateTime<Utc>,
+    #[cfg_attr(feature = "mcp", schemars(schema_with = "timestamp_schema"))]
+    pub created_at: Timestamp,
     #[serde(default)]
     pub downloads: u64,
     #[serde(default)]
@@ -311,7 +323,7 @@ pub struct OwnerInvitation {
     pub invited_by_username: String,
     pub crate_name: String,
     pub crate_id: u64,
-    pub created_at: DateTime<Utc>,
+    pub created_at: Timestamp,
 }
 
 // ── API token types ─────────────────────────────────────────────────────────
@@ -321,9 +333,9 @@ pub struct OwnerInvitation {
 pub struct ApiToken {
     pub id: u64,
     pub name: String,
-    pub created_at: DateTime<Utc>,
+    pub created_at: Timestamp,
     #[serde(default)]
-    pub last_used_at: Option<DateTime<Utc>>,
+    pub last_used_at: Option<Timestamp>,
     #[serde(default)]
     pub crate_scopes: Option<Vec<String>>,
     #[serde(default)]
@@ -410,7 +422,7 @@ pub struct GitHubConfig {
     pub workflow_filename: Option<String>,
     #[serde(default)]
     pub environment: Option<String>,
-    pub created_at: DateTime<Utc>,
+    pub created_at: Timestamp,
 }
 
 /// Input for creating a new GitHub trusted publishing config.
@@ -433,7 +445,7 @@ pub struct GitLabConfig {
     pub project_path: String,
     #[serde(default)]
     pub environment: Option<String>,
-    pub created_at: DateTime<Utc>,
+    pub created_at: Timestamp,
 }
 
 /// Input for creating a new GitLab trusted publishing config.

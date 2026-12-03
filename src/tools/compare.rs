@@ -2,6 +2,7 @@
 
 use std::{collections::BTreeMap, sync::Arc};
 
+use jiff::tz::TimeZone;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use tower_mcp::{
@@ -110,7 +111,12 @@ pub fn build(state: Arc<AppState>) -> Tool {
                                     .map(format_number)
                                     .unwrap_or_else(|| "-".to_string()),
                             );
-                            last_release_row.push(c.updated_at.date_naive().to_string());
+                            last_release_row.push(
+                                c.updated_at
+                                    .to_zoned_datetime(TimeZone::UTC)
+                                    .date()
+                                    .to_string(),
+                            );
                             description_row
                                 .push(c.description.clone().unwrap_or_else(|| "-".to_string()));
 

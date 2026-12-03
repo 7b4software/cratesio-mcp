@@ -3,6 +3,7 @@
 use std::collections::HashSet;
 use std::sync::Arc;
 
+use jiff::tz::TimeZone;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use tower_mcp::{
@@ -124,7 +125,7 @@ pub fn build(state: Arc<AppState>) -> Tool {
                         "## v{}{} -- {}\n",
                         v.num,
                         yanked_tag,
-                        v.created_at.date_naive()
+                        v.created_at.to_zoned_datetime(TimeZone::UTC).date()
                     ));
                     if let Some(msrv) = &v.rust_version {
                         out.push_str(&format!("- MSRV: {msrv}\n"));
@@ -142,7 +143,7 @@ pub fn build(state: Arc<AppState>) -> Tool {
                     out.push_str("## Summary\n");
                     out.push_str("- Versions compared: 1\n");
                     out.push_str(&format!("- API calls made: {api_calls}\n"));
-                    let release_date = v.created_at.date_naive().to_string();
+                    let release_date = v.created_at.to_zoned_datetime(TimeZone::UTC).date().to_string();
                     let is_yanked = v.yanked;
                     let result = ReleaseTimelineOutput {
                         name,
@@ -179,7 +180,7 @@ pub fn build(state: Arc<AppState>) -> Tool {
                     let yanked_tag = if cur.yanked { "  [YANKED]" } else { "" };
 
                     let cadence_str = if let Some(p) = prev {
-                        let delta = (cur.created_at - p.created_at).num_days().abs();
+                        let delta = ((cur.created_at - p.created_at).as_secs()/86_400).abs();
                         cadence_days.push(delta);
                         format!("  (+{delta} days)")
                     } else {
@@ -189,7 +190,7 @@ pub fn build(state: Arc<AppState>) -> Tool {
                     out.push_str(&format!(
                         "## v{} -- {}{}{}\n",
                         cur.num,
-                        cur.created_at.date_naive(),
+                        cur.created_at.to_zoned_datetime(TimeZone::UTC).date(),
                         cadence_str,
                         yanked_tag
                     ));
@@ -270,8 +271,8 @@ pub fn build(state: Arc<AppState>) -> Tool {
 
                 let oldest = versions.last().unwrap();
                 let newest = versions.first().unwrap();
-                let span_start = oldest.created_at.date_naive();
-                let span_end = newest.created_at.date_naive();
+                let span_start = oldest.created_at.to_zoned_datetime(TimeZone::UTC).date();
+                let span_end = newest.created_at.to_zoned_datetime(TimeZone::UTC).date();
                 let average_cadence_days = if cadence_days.is_empty() {
                     None
                 } else {

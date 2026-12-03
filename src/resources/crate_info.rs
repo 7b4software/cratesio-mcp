@@ -5,6 +5,7 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
+use jiff::tz::TimeZone;
 use tower_mcp::protocol::{CacheScope, ReadResourceResult, ResourceContent};
 use tower_mcp::resource::{ResourceTemplate, ResourceTemplateBuilder};
 
@@ -39,8 +40,14 @@ pub fn build(state: Arc<AppState>) -> ResourceTemplate {
                     "- **Downloads:** {}\n",
                     format_number(c.downloads)
                 ));
-                content.push_str(&format!("- **Created:** {}\n", c.created_at.date_naive()));
-                content.push_str(&format!("- **Updated:** {}\n", c.updated_at.date_naive()));
+                content.push_str(&format!(
+                    "- **Created:** {}\n",
+                    c.created_at.to_zoned_datetime(TimeZone::UTC).date()
+                ));
+                content.push_str(&format!(
+                    "- **Updated:** {}\n",
+                    c.updated_at.to_zoned_datetime(TimeZone::UTC).date()
+                ));
 
                 if let Some(repo) = &c.repository {
                     content.push_str(&format!("\n**Repository:** {}\n", repo));

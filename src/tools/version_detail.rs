@@ -2,6 +2,7 @@
 
 use std::sync::Arc;
 
+use jiff::tz::TimeZone;
 use schemars::JsonSchema;
 use serde::Deserialize;
 use tower_mcp::{
@@ -45,7 +46,10 @@ pub fn build(state: Arc<AppState>) -> Tool {
                 let yanked = if v.yanked { " [YANKED]" } else { "" };
                 let mut output = format!("# {} v{}{}\n\n", input.name, v.num, yanked);
 
-                output.push_str(&format!("- **Released:** {}\n", v.created_at.date_naive()));
+                output.push_str(&format!(
+                    "- **Released:** {}\n",
+                    v.created_at.to_zoned_datetime(TimeZone::UTC).date()
+                ));
                 output.push_str(&format!(
                     "- **Downloads:** {}\n",
                     format_number(v.downloads)

@@ -2,6 +2,7 @@
 
 use std::sync::Arc;
 
+use jiff::tz::TimeZone;
 use schemars::JsonSchema;
 use serde::Deserialize;
 use tower_mcp::{
@@ -64,8 +65,14 @@ pub fn build(state: Arc<AppState>) -> Tool {
                 if let Some(recent) = c.recent_downloads {
                     output.push_str(&format!("- Recent Downloads: {}\n", format_number(recent)));
                 }
-                output.push_str(&format!("- Created: {}\n", c.created_at.date_naive()));
-                output.push_str(&format!("- Updated: {}\n", c.updated_at.date_naive()));
+                output.push_str(&format!(
+                    "- Created: {}\n",
+                    c.created_at.to_zoned_datetime(TimeZone::UTC).date()
+                ));
+                output.push_str(&format!(
+                    "- Updated: {}\n",
+                    c.updated_at.to_zoned_datetime(TimeZone::UTC).date()
+                ));
 
                 output.push_str("\n## Links\n\n");
                 if let Some(repo) = &c.repository {
